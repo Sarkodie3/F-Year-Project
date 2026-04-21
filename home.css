@@ -1,0 +1,230 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 40px;
+    background: #0b3d91;
+    color: white;
+    font-size: large;
+    font-weight: bold;
+}
+.logo{
+    padding-right: 95vh;
+}
+
+
+nav a {
+    margin: 0 10px;
+    color: white;
+    text-decoration: none;
+}
+nav a:hover{
+    background-color: #00a86b;
+    transition: 0.3;
+    text-decoration: none;
+    
+}
+
+button {
+    padding: 8px 15px;
+    border: none;
+    cursor: pointer;
+}
+button:hover{
+    background-color:#00a86b ;
+    transition: 0.3;
+    text-decoration: none;
+}
+
+.login-btn {
+    background: white;
+    color: #0b3d91;
+}
+
+.register-btn {
+    background: #00a86b;
+    color: white;
+}
+
+
+/* HERO */
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background:linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('background\ image.jpeg') center/cover;
+    color: white;
+}
+
+.hero-buttons button {
+    margin: 10px;
+    padding: 12px 20px;
+}
+
+.primary {
+    background: #007bff;
+    color: white;
+}
+
+.secondary {
+    background: #28a745;
+    color: white;
+}
+
+/* SERVICES */
+.services {
+    display: flex;
+    justify-content: space-around;
+    padding: 40px;
+     color: #0b3d91;
+}
+.services .card{
+    transition: all 0.3 ease;
+    cursor: pointer;
+}
+.services .card:hover{
+    transform: translateY(-10px);
+    background: #0b3d91;
+    color: white;
+    box-shadow: 0PX 10px 25px rgba(0, 0, 0, 0);
+}
+
+
+.card {
+    background: #f4f4f4;
+    padding: 20px;
+    width: 20%;
+    text-align: center;
+    border-radius: 10px;
+}
+.card-img {
+    width: 100px;
+    margin-bottom: 20px;
+}
+
+/* FEATURES */
+.features {
+    display: flex;
+    justify-content: space-around;
+    padding: 40px;
+    color: #0b3d91;
+}
+.features .card{
+    transition: all 0.3 ease;
+    cursor: pointer;
+}
+.features .card:hover{
+    transform: translateY(-10px);
+    background: #0b3d91;
+    color: white;
+    box-shadow: 0PX 10px 25px rgba(0, 0, 0, 0);
+}
+
+/* BOTTOM */
+.bottom {
+    display: flex;
+    justify-content: space-around;
+    padding: 40px;
+}
+
+.login-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-box input {
+    margin: 10px 0;
+    padding: 10px;
+}
+
+button{
+    background:  #28a745;
+}
+
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* FOOTER */
+.footer {
+    background: #0b3d91;
+    padding: 20px 40px;
+}
+
+/* TOP LINKS */
+.footer-top {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    color: #eef1fe;
+    font-size: 15px;
+}
+
+.footer-top div {
+    cursor: pointer;
+}
+
+.footer-top i {
+    margin-right: 8px;
+}
+
+/* DIVIDER LINE */
+.line {
+    height: 1px;
+    background: #ccc;
+    margin: 20px 0;
+}
+
+/* SOCIAL ICONS */
+.social-icons {
+    text-align: center;
+}
+
+.social-icons i {
+    font-size: 20px;
+    margin: 10px;
+    padding: 12px;
+    border-radius: 50%;
+    color: white;
+    
+}
+
+/* INDIVIDUAL COLORS */
+.fa-twitter {
+    background: #1da1f2;
+}
+
+.fa-linkedin-in {
+    background: #0077b5;
+}
+
+/* FOOTER BOTTOM */
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+     text-align: center;
+    font-size: 13px;
+    
+}
+.footer-bottom p{
+    align-items: center;
+    text-align: center;
+    margin-top: 30PX;
+     color: #eef1fe;
+     margin-left: 70vh;
+
+}
+    
+
+/* PAYMENT ICONS */
+.payments img {
+    height: 30px;
+    margin-left: 10px;
+}
