@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — Buea Municipal Tax Portal</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background: var(--bg-light); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px; min-height: 100vh; background: var(--gradient-primary);
+      padding: 28px 0; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; z-index: 200;
+      box-shadow: 4px 0 24px rgba(6,34,90,0.2);
+      transition: transform .3s;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px;
+      color: #fff; font-weight: 700; font-size: .95rem;
+      padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .sidebar-brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .sidebar-nav { flex: 1; padding: 20px 0; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 24px; color: rgba(255,255,255,.75);
+      font-size: .9rem; font-weight: 500; cursor: pointer;
+      transition: all .2s; border-left: 3px solid transparent;
+      text-decoration: none;
+    }
+    .nav-item i { width: 18px; text-align: center; }
+    .nav-item:hover  { color: #fff; background: rgba(255,255,255,.08); }
+    .nav-item.active { color: #fff; background: rgba(255,255,255,.12); border-left-color: var(--accent-light); }
+    .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,.12); }
+    .user-info { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.85); }
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(0,168,107,.3); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+    }
+    .user-name  { font-size: .88rem; font-weight: 600; }
+    .user-role  { font-size: .75rem; color: rgba(255,255,255,.55); }
+    .logout-btn {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.7); font-size: .82rem;
+      cursor: pointer; margin-top: 12px; transition: color .2s;
+      background: none; border: none;
+    }
+    .logout-btn:hover { color: #ff8080; }
+
+    /* MAIN */
+    .main { margin-left: 260px; flex: 1; padding: 32px; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .page-title h2 { color: var(--text-dark); font-size: 1.5rem; }
+    .page-title p  { color: var(--text-muted); font-size: .88rem; margin-top: 4px; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .notif-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: #fff;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm); color: var(--text-muted); font-size: .95rem; position: relative;
+    }
+    .notif-badge {
+      position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+      background: var(--accent); border-radius: 50%;
+    }
+    .hamburger-dash { display: none; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-dark); }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 20px; margin-bottom: 28px; }
+    .stat-card {
+      background: #fff; border-radius: var(--radius-lg); padding: 24px;
+      box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 16px;
+      transition: all .3s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+    .stat-card-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+    }
+    .stat-card-icon.blue   { background: rgba(11,61,145,.1); color: var(--primary); }
+    .stat-card-icon.green  { background: rgba(0,168,107,.1); color: var(--accent); }
+    .stat-card-icon.orange { background: rgba(234,88,12,.1); color: #ea580c; }
+    .stat-card-icon.purple { background: rgba(107,44,145,.1); color: #6b2c91; }
+    .stat-card-num  { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); line-height: 1; }
+    .stat-card-label{ font-size: .8rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* GRID 2 */
+    .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+    /* PANEL */
+    .panel { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; border-bottom: 1px solid #edf0f8;
+    }
+    .panel-header h3 { font-size: 1rem; color: var(--text-dark); }
+    .panel-body { padding: 20px 24px; }
+
+    /* COMPLIANCE RING */
+    .compliance-visual { text-align: center; padding: 20px 0; }
+    .ring-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 16px; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #e8edf8; stroke-width: 10; }
+    .ring-fill { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+    .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-pct { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); }
+    .ring-sub { font-size: .7rem; color: var(--text-muted); }
+    .compliance-status { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .comp-row { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; }
+    .comp-label { color: var(--text-muted); }
+
+    /* QUICK ACTIONS */
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .action-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 20px 12px; border: 2px solid #e8edf8; border-radius: var(--radius-md);
+      background: #fff; cursor: pointer; transition: all .25s; text-decoration: none;
+      color: var(--text-dark);
+    }
+    .action-btn i { font-size: 1.4rem; }
+    .action-btn span { font-size: .8rem; font-weight: 600; }
+    .action-btn:hover { border-color: var(--accent); background: rgba(0,168,107,.05); transform: translateY(-3px); }
+    .action-btn.blue:hover { border-color: var(--primary); background: rgba(11,61,145,.05); }
+    .action-btn i.green { color: var(--accent); }
+    .action-btn i.blue  { color: var(--primary); }
+    .action-btn i.orange{ color: #ea580c; }
+    .action-btn i.purple{ color: #6b2c91; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 40px 20px; }
+    .empty-state i { font-size: 2.5rem; color: #d0d9f0; margin-bottom: 12px; }
+    .empty-state p { color: var(--text-muted); font-size: .9rem; }
+
+    /* BUSINESS CARDS */
+    .business-list { display: flex; flex-direction: column; gap: 12px; }
+    .business-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; border: 1.5px solid #edf0f8; border-radius: var(--radius-md);
+      transition: all .2s;
+    }
+    .business-item:hover { border-color: rgba(0,168,107,.3); background: rgba(0,168,107,.02); }
+    .bus-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(11,61,145,.08); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .bus-info { flex: 1; margin-left: 14px; }
+    .bus-name { font-weight: 600; font-size: .92rem; color: var(--text-dark); }
+    .bus-tin  { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* TOAST */
+    .toast-container { position: fixed; top: 24px; right: 24px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: #fff; border-radius: 12px; padding: 14px 20px; box-shadow: 0 16px 48px rgba(11,61,145,.18); border-left: 4px solid var(--accent); display: flex; align-items: center; gap: 12px; min-width: 280px; animation: slideInRight .3s ease; }
+    .toast.error { border-left-color: #dc2626; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px; }
+      .dash-grid { grid-template-columns: 1fr; }
+      .hamburger-dash { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="image/logo.jpeg" alt="Logo">
+    <span>BUEA TAX PORTAL</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a class="nav-item" href="business-register.html"><i class="fas fa-building"></i> Register Business</a>
+    <a class="nav-item" href="tax-filing.html"><i class="fas fa-file-invoice-dollar"></i> File Taxes</a>
+    <a class="nav-item" href="tax-filing.html"><i class="fas fa-receipt"></i> My Receipts</a>
+    <a class="nav-item" href="#"><i class="fas fa-bell"></i> Notifications</a>
+    <a class="nav-item" href="#"><i class="fas fa-cog"></i> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="avatarInitials">?</div>
+      <div>
+        <div class="user-name" id="sidebarName">Loading...</div>
+        <div class="user-role">Taxpayer</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">
+      <button class="hamburger-dash" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <h2>Dashboard</h2>
+      <p id="greetMsg">Welcome back!</p>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" aria-label="Notifications"><i class="fas fa-bell"></i><div class="notif-badge"></div></button>
+      <a href="business-register.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Register Business</a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-icon green"><i class="fas fa-building"></i></div>
+      <div><div class="stat-card-num" id="totalBusiness">0</div><div class="stat-card-label">Businesses Registered</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon blue"><i class="fas fa-receipt"></i></div>
+      <div><div class="stat-card-num" id="totalPayments">0</div><div class="stat-card-label">Tax Payments Made</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon orange"><i class="fas fa-coins"></i></div>
+      <div><div class="stat-card-num" id="totalAmount">XAF 0</div><div class="stat-card-label">Total Tax Paid</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon purple"><i class="fas fa-shield-alt"></i></div>
+      <div><div class="stat-card-num" id="complianceScore">0%</div><div class="stat-card-label">Compliance Score</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dash-grid">
+    <!-- Recent Payments -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3><i class="fas fa-history" style="color:var(--accent);margin-right:8px"></i>Recent Payments</h3>
+        <a href="tax-filing.html" class="btn btn-primary btn-sm">File Tax</a>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrapper">
+          <table id="paymentsTable">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Period</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody">
+              <tr><td colspan="4"><div class="empty-state"><i class="fas fa-file-invoice"></i><p>No payments yet. <a href="tax-filing.html" style="color:var(--primary)">File your first tax</a></p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right col -->
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <!-- Compliance -->
+      <div class="panel">
+        <div class="panel-header"><h3><i class="fas fa-shield-alt" style="color:var(--accent);margin-right:8px"></i>Compliance</h3></div>
+        <div class="panel-body compliance-visual">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 130 130" width="130" height="130">
+              <circle class="ring-bg"   cx="65" cy="65" r="55"/>
+              <circle class="ring-fill" cx="65" cy="65" r="55" id="ringCircle"
+                stroke-dasharray="345.4"
+                stroke-dashoffset="345.4"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct" id="ringPct">0%</span>
+              <span class="ring-sub">Compliant</span>
+            </div>
+          </div>
+          <div class="compliance-status">
+            <div class="comp-row"><span class="comp-label">Status</span><span class="badge badge-success" id="compStatus"><i class="fas fa-check-circle"></i> Good</span></div>
+            <div class="comp-row"><span class="comp-label">Last Filed</span><span id="lastFiled" style="font-size:.85rem;font-weight:600">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="panel">
+        <div class="panel-header"><h3>Quick Actions</h3></div>
+        <div class="panel-body">
+          <div class="quick-actions">
+            <a href="business-register.html" class="action-btn">
+              <i class="fas fa-plus-circle green"></i><span>Add Business</span>
+            </a>
+            <a href="tax-filing.html" class="action-btn">
+              <i class="fas fa-file-invoice-dollar blue"></i><span>Pay Tax</span>
+            </a>
+            <a href="tax-filing.html" class="action-btn">
+              <i class="fas fa-download orange"></i><span>Get Receipt</span>
+            </a>
+            <a href="#" class="action-btn">
+              <i class="fas fa-headset purple"></i><span>Get Help</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY BUSINESSES -->
+  <div class="panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-store" style="color:var(--primary);margin-right:8px"></i>My Businesses</h3>
+      <a href="business-register.html" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Add New</a>
+    </div>
+    <div class="panel-body">
+      <div class="business-list" id="businessList">
+        <div class="empty-state">
+          <i class="fas fa-store-alt-slash"></i>
+          <p>No businesses yet. <a href="business-register.html" style="color:var(--primary)">Register your first business</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+  function showToast(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type==='error'?'error':''}`;
+    t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--accent)':'#dc2626'}"></i><span>${msg}</span>`;
+    c.appendChild(t); setTimeout(() => t.remove(), 4000);
+  }
+
+  async function handleLogout() {
+    await firebase.auth().signOut();
+    window.location.href = 'login.html';
+  }
+
+  function setCompliance(pct) {
+    document.getElementById('ringPct').textContent = pct + '%';
+    document.getElementById('complianceScore').textContent = pct + '%';
+    const offset = 345.4 - (345.4 * pct / 100);
+    document.getElementById('ringCircle').style.strokeDashoffset = offset;
+    const badge = document.getElementById('compStatus');
+    if (pct >= 80) { badge.className = 'badge badge-success'; badge.innerHTML = '<i class="fas fa-check-circle"></i> Good'; }
+    else if (pct >= 50) { badge.className = 'badge badge-warning'; badge.innerHTML = '<i class="fas fa-exclamation-circle"></i> Fair'; }
+    else { badge.className = 'badge badge-danger'; badge.innerHTML = '<i class="fas fa-times-circle"></i> At Risk'; }
+  }
+
+  firebase.auth().onAuthStateChanged(async user => {
+    if (!user) { window.location.href = 'login.html'; return; }
+
+    // Set greeting
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const uDoc = await firebase.firestore().collection('users').doc(user.uid).get();
+    const uData = uDoc.data() || {};
+    const name = uData.firstName || user.displayName?.split(' ')[0] || 'Taxpayer';
+    document.getElementById('sidebarName').textContent = `${uData.firstName || ''} ${uData.lastName || ''}`.trim();
+    document.getElementById('avatarInitials').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('greetMsg').textContent = `${greet}, ${name}! Here's your tax overview.`;
+
+    // Load businesses
+    const bizSnap = await firebase.firestore().collection('businesses').where('ownerId','==',user.uid).get();
+    document.getElementById('totalBusiness').textContent = bizSnap.size;
+    const list = document.getElementById('businessList');
+    if (!bizSnap.empty) {
+      list.innerHTML = '';
+      bizSnap.forEach(doc => {
+        const d = doc.data();
+        list.innerHTML += `
+          <div class="business-item">
+            <div class="bus-icon"><i class="fas fa-${d.type==='virtual'?'laptop':'store'}"></i></div>
+            <div class="bus-info"><div class="bus-name">${d.name}</div><div class="bus-tin">TIN: ${d.tin} &bull; ${d.category}</div></div>
+            <span class="badge badge-${d.status==='verified'?'success':'warning'}">${d.status}</span>
+          </div>`;
+      });
+    }
+
+    // Load payments
+    const paySnap = await firebase.firestore().collection('taxFilings').where('ownerId','==',user.uid).orderBy('paidAt','desc').limit(10).get();
+    document.getElementById('totalPayments').textContent = paySnap.size;
+    let total = 0;
+    const tbody = document.getElementById('paymentsBody');
+    if (!paySnap.empty) {
+      tbody.innerHTML = '';
+      paySnap.forEach(doc => {
+        const d = doc.data();
+        total += d.taxAmount || 0;
+        const date = d.paidAt?.toDate ? d.paidAt.toDate().toLocaleDateString('en-GB') : '—';
+        tbody.innerHTML += `
+          <tr>
+            <td>${d.businessName || '—'}</td>
+            <td>${d.period || '—'}</td>
+            <td style="font-weight:600">XAF ${(d.taxAmount||0).toLocaleString()}</td>
+            <td><span class="badge badge-${d.status==='paid'?'success':'warning'}">${d.status}</span></td>
+          </tr>`;
+        document.getElementById('lastFiled').textContent = date;
+      });
+    }
+    document.getElementById('totalAmount').textContent = `XAF ${total.toLocaleString()}`;
+
+    // Compliance calc
+    const bizCount = bizSnap.size;
+    const payCount = paySnap.size;
+    const pct = bizCount > 0 ? Math.min(100, Math.round((payCount / Math.max(bizCount * 3, 1)) * 100)) : 0;
+    setTimeout(() => setCompliance(payCount > 0 ? Math.max(pct, 60) : 0), 400);
+  });
+</script>
+</body>
+</html>

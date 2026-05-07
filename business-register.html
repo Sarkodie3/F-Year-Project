@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Business — Buea Municipal Tax Portal</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background: var(--bg-light); display: flex; min-height: 100vh; }
+    /* Reuse sidebar styles from dashboard */
+    .sidebar { width:260px;min-height:100vh;background:var(--gradient-primary);padding:28px 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;box-shadow:4px 0 24px rgba(6,34,90,.2);transition:transform .3s; }
+    .sidebar-brand { display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:.95rem;padding:0 24px 28px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .sidebar-brand img { width:36px;height:36px;border-radius:50%;object-fit:cover; }
+    .nav-item { display:flex;align-items:center;gap:12px;padding:13px 24px;color:rgba(255,255,255,.75);font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none; }
+    .nav-item i { width:18px;text-align:center; }
+    .nav-item:hover { color:#fff;background:rgba(255,255,255,.08); }
+    .nav-item.active { color:#fff;background:rgba(255,255,255,.12);border-left-color:var(--accent-light); }
+    .sidebar-footer { padding:20px 24px;border-top:1px solid rgba(255,255,255,.12); }
+    .user-info { display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85); }
+    .user-avatar { width:38px;height:38px;border-radius:50%;background:rgba(0,168,107,.3);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700; }
+    .user-name { font-size:.88rem;font-weight:600; }
+    .user-role { font-size:.75rem;color:rgba(255,255,255,.55); }
+    .logout-btn { display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.7);font-size:.82rem;cursor:pointer;margin-top:12px;transition:color .2s;background:none;border:none; }
+    .logout-btn:hover { color:#ff8080; }
+    .hamburger-dash { display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-dark); }
+    @media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0!important}.hamburger-dash{display:block}}
+
+    .main { margin-left:260px;flex:1;padding:32px; }
+    .topbar { display:flex;align-items:center;justify-content:space-between;margin-bottom:32px; }
+    .page-title h2 { color:var(--text-dark);font-size:1.5rem; }
+    .page-title p  { color:var(--text-muted);font-size:.88rem;margin-top:4px; }
+
+    /* TYPE TOGGLE */
+    .type-toggle { display:flex;gap:16px;margin-bottom:32px; }
+    .type-card {
+      flex:1;padding:24px;border:2px solid #e0e8f8;border-radius:var(--radius-lg);
+      background:#fff;cursor:pointer;text-align:center;transition:all .25s;
+    }
+    .type-card i { font-size:2rem;margin-bottom:12px;display:block; }
+    .type-card h3 { font-size:1rem;margin-bottom:6px; }
+    .type-card p  { font-size:.82rem;color:var(--text-muted); }
+    .type-card.selected { border-color:var(--primary);background:rgba(11,61,145,.04); }
+    .type-card.selected i { color:var(--primary); }
+    .type-card:not(.selected) i { color:#c0cce8; }
+
+    /* FORM CARD */
+    .form-card { background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:40px;max-width:680px; }
+    .form-section-title { font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);margin:24px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--bg-light); }
+
+    .toast-container { position:fixed;top:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:10px; }
+    .toast { background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 16px 48px rgba(11,61,145,.18);border-left:4px solid var(--accent);display:flex;align-items:center;gap:12px;min-width:280px;animation:slideInRight .3s ease; }
+    .toast.error { border-left-color:#dc2626; }
+
+    /* SUCCESS */
+    .success-overlay { display:none;position:fixed;inset:0;background:rgba(6,34,90,.7);z-index:2000;align-items:center;justify-content:center;padding:24px; }
+    .success-overlay.show { display:flex; }
+    .success-modal { background:#fff;border-radius:var(--radius-xl);padding:48px;max-width:440px;width:100%;text-align:center; }
+    .success-icon { width:80px;height:80px;border-radius:50%;background:rgba(0,168,107,.1);color:var(--accent);font-size:2.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 20px; }
+    .tin-box { background:var(--bg-light);border:2px dashed var(--accent);border-radius:var(--radius-md);padding:16px;margin:16px 0;font-size:1.4rem;font-weight:800;letter-spacing:.2em;color:var(--primary); }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SUCCESS MODAL -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-modal">
+    <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+    <h2 style="color:var(--accent);margin-bottom:8px">Business Registered!</h2>
+    <p style="color:var(--text-muted);margin-bottom:12px">Your business has been successfully registered. Here is your unique Tax Identification Number:</p>
+    <div class="tin-box" id="tinDisplay">BM-000000</div>
+    <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:24px">Keep this TIN safe. You will need it for all future tax filings.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button onclick="document.getElementById('successOverlay').classList.remove('show');window.location.href='dashboard.html'" class="btn btn-primary">Go to Dashboard</button>
+      <button onclick="document.getElementById('successOverlay').classList.remove('show');location.reload()" class="btn btn-outline">Add Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><img src="image/logo.jpeg" alt="Logo"><span>BUEA TAX PORTAL</span></div>
+  <nav style="flex:1;padding:20px 0">
+    <a class="nav-item" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a class="nav-item active" href="business-register.html"><i class="fas fa-building"></i> Register Business</a>
+    <a class="nav-item" href="tax-filing.html"><i class="fas fa-file-invoice-dollar"></i> File Taxes</a>
+    <a class="nav-item" href="tax-filing.html"><i class="fas fa-receipt"></i> My Receipts</a>
+    <a class="nav-item" href="#"><i class="fas fa-cog"></i> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="avatarInitials">?</div>
+      <div><div class="user-name" id="sidebarName">Loading...</div><div class="user-role">Taxpayer</div></div>
+    </div>
+    <button class="logout-btn" onclick="firebase.auth().signOut().then(()=>location.href='login.html')"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">
+      <button class="hamburger-dash" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      <h2>Register a Business</h2>
+      <p>Add your business to receive a Tax Identification Number</p>
+    </div>
+    <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+
+  <!-- TYPE SELECTOR -->
+  <div class="type-toggle">
+    <div class="type-card selected" id="typePhysical" onclick="setType('physical')">
+      <i class="fas fa-store"></i>
+      <h3>Physical Business</h3>
+      <p>Shop, restaurant, salon, office, or any physical location in Buea</p>
+    </div>
+    <div class="type-card" id="typeVirtual" onclick="setType('virtual')">
+      <i class="fas fa-laptop"></i>
+      <h3>Virtual / Online Business</h3>
+      <p>Online shop, social media trader, freelancer, or digital services</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <form id="bizForm" onsubmit="handleSubmit(event)">
+
+      <div class="form-section-title">Business Information</div>
+
+      <div class="form-group">
+        <label class="form-label">Business Name *</label>
+        <input type="text" id="bizName" class="form-control" placeholder="e.g. Ambe Electronics" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Business Category *</label>
+          <select id="bizCategory" class="form-control" required>
+            <option value="">Select Category</option>
+            <option>Retail / General Trade</option>
+            <option>Food & Beverage</option>
+            <option>Health & Beauty</option>
+            <option>Technology / Electronics</option>
+            <option>Education & Training</option>
+            <option>Construction & Real Estate</option>
+            <option>Transportation & Logistics</option>
+            <option>Financial Services</option>
+            <option>Entertainment & Media</option>
+            <option>Agriculture & Farming</option>
+            <option>Freelancing & Consulting</option>
+            <option>E-commerce / Online Retail</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Monthly Revenue (XAF) *</label>
+          <input type="number" id="bizRevenue" class="form-control" placeholder="e.g. 500000" min="0" required>
+        </div>
+      </div>
+
+      <!-- PHYSICAL FIELDS -->
+      <div id="physicalFields">
+        <div class="form-section-title">Physical Location</div>
+        <div class="form-group">
+          <label class="form-label">Street Address / Neighbourhood *</label>
+          <input type="text" id="bizAddress" class="form-control" placeholder="e.g. Molyko, opposite UB Main Gate">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Quarter / Area *</label>
+            <select id="bizQuarter" class="form-control">
+              <option value="">Select Quarter</option>
+              <option>Molyko</option><option>Bonduma</option><option>GRA</option>
+              <option>Bokwango</option><option>Clerks Quarter</option><option>Mile 16</option>
+              <option>Mile 17</option><option>Buea Town</option><option>Wonya</option>
+              <option>Wonyangdi</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Number of Employees</label>
+            <input type="number" id="bizEmployees" class="form-control" placeholder="e.g. 3" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Owner National ID Number *</label>
+          <input type="text" id="bizOwnerNIC" class="form-control" placeholder="e.g. 123456789">
+        </div>
+      </div>
+
+      <!-- VIRTUAL FIELDS -->
+      <div id="virtualFields" style="display:none">
+        <div class="form-section-title">Online Presence</div>
+        <div class="form-group">
+          <label class="form-label">Platform Type *</label>
+          <select id="bizPlatform" class="form-control">
+            <option value="">Select Platform</option>
+            <option>Website / E-commerce Store</option>
+            <option>Facebook / Instagram</option>
+            <option>WhatsApp Business</option>
+            <option>TikTok Shop</option>
+            <option>Freelance Platform (Upwork, Fiverr, etc.)</option>
+            <option>YouTube / Content Creator</option>
+            <option>Mobile App</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Website / Profile URL</label>
+          <input type="url" id="bizUrl" class="form-control" placeholder="e.g. https://myshop.com or facebook.com/myshop">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Owner National ID Number *</label>
+          <input type="text" id="bizOwnerNICv" class="form-control" placeholder="e.g. 123456789">
+        </div>
+      </div>
+
+      <!-- TAX PREVIEW -->
+      <div style="background:rgba(11,61,145,.05);border:1.5px solid rgba(11,61,145,.15);border-radius:var(--radius-md);padding:20px;margin-top:8px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:.88rem;color:var(--text-muted)">Estimated Monthly Tax (5.5%)</span>
+          <span style="font-weight:800;font-size:1.1rem;color:var(--primary)" id="taxPreview">XAF 0</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-muted)">This is an estimate. The exact amount is calculated when you file your tax return.</p>
+      </div>
+
+      <div class="form-error" id="bizErr" style="margin-bottom:12px;font-size:.9rem;text-align:center"></div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="bizSubmitBtn">
+        <i class="fas fa-building"></i> Register Business & Get TIN
+      </button>
+    </form>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+  let selectedType = 'physical';
+
+  function setType(type) {
+    selectedType = type;
+    document.getElementById('typePhysical').classList.toggle('selected', type === 'physical');
+    document.getElementById('typeVirtual').classList.toggle('selected', type === 'virtual');
+    document.getElementById('physicalFields').style.display = type === 'physical' ? '' : 'none';
+    document.getElementById('virtualFields').style.display  = type === 'virtual'  ? '' : 'none';
+  }
+
+  document.getElementById('bizRevenue').addEventListener('input', function() {
+    const rev = parseFloat(this.value) || 0;
+    document.getElementById('taxPreview').textContent = `XAF ${(rev * 0.055).toLocaleString('en-US', {maximumFractionDigits:0})}`;
+  });
+
+  function generateTIN() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const prefix = chars[Math.floor(Math.random()*26)] + chars[Math.floor(Math.random()*26)];
+    const nums = String(Math.floor(Math.random() * 900000) + 100000);
+    return `BM-${prefix}${nums}`;
+  }
+
+  function showToast(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type==='error'?'error':''}`;
+    t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--accent)':'#dc2626'}"></i><span>${msg}</span>`;
+    c.appendChild(t); setTimeout(() => t.remove(), 4000);
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('bizSubmitBtn');
+    const errEl = document.getElementById('bizErr');
+    btn.innerHTML = '<span class="spinner"></span> Registering...';
+    btn.disabled = true;
+    errEl.style.display = 'none';
+
+    const user = firebase.auth().currentUser;
+    if (!user) { window.location.href = 'login.html'; return; }
+
+    const tin = generateTIN();
+    const data = {
+      ownerId: user.uid,
+      name: document.getElementById('bizName').value.trim(),
+      category: document.getElementById('bizCategory').value,
+      revenue: parseFloat(document.getElementById('bizRevenue').value) || 0,
+      type: selectedType,
+      tin,
+      status: 'pending',
+      registeredAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (selectedType === 'physical') {
+      data.address  = document.getElementById('bizAddress').value;
+      data.quarter  = document.getElementById('bizQuarter').value;
+      data.employees= parseInt(document.getElementById('bizEmployees').value) || 0;
+      data.ownerNIC = document.getElementById('bizOwnerNIC').value;
+    } else {
+      data.platform = document.getElementById('bizPlatform').value;
+      data.url      = document.getElementById('bizUrl').value;
+      data.ownerNIC = document.getElementById('bizOwnerNICv').value;
+    }
+
+    try {
+      await firebase.firestore().collection('businesses').add(data);
+      document.getElementById('tinDisplay').textContent = tin;
+      document.getElementById('successOverlay').classList.add('show');
+    } catch (err) {
+      errEl.textContent = 'Registration failed: ' + err.message;
+      errEl.style.display = 'block';
+      btn.innerHTML = '<i class="fas fa-building"></i> Register Business & Get TIN';
+      btn.disabled = false;
+    }
+  }
+
+  firebase.auth().onAuthStateChanged(async user => {
+    if (!user) { window.location.href = 'login.html'; return; }
+    const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+    const d = doc.data() || {};
+    document.getElementById('sidebarName').textContent = `${d.firstName||''} ${d.lastName||''}`.trim();
+    document.getElementById('avatarInitials').textContent = (d.firstName||'?').charAt(0).toUpperCase();
+  });
+</script>
+</body>
+</html>

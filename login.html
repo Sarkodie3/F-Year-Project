@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Buea Municipal Tax Portal</title>
+  <meta name="description" content="Log in to your Buea Municipal Tax Portal account.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { min-height: 100vh; background: var(--gradient-hero); display: flex; flex-direction: column; }
+    .auth-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px; position: relative; z-index: 10;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1rem; }
+    .auth-brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .auth-main {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+    }
+    .auth-card {
+      background: rgba(255,255,255,0.97); border-radius: var(--radius-xl);
+      padding: 48px 44px; width: 100%; max-width: 440px;
+      box-shadow: 0 24px 64px rgba(6,34,90,0.3);
+      animation: fadeInUp .5s ease;
+    }
+    .auth-header { text-align: center; margin-bottom: 36px; }
+    .auth-icon {
+      width: 64px; height: 64px; border-radius: 20px;
+      background: var(--gradient-primary); color: #fff;
+      font-size: 1.6rem; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(11,61,145,0.35);
+    }
+    .auth-header h1 { font-size: 1.7rem; margin-bottom: 8px; }
+    .auth-header p { color: var(--text-muted); font-size: 0.92rem; }
+    .input-wrapper { position: relative; }
+    .input-wrapper i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 0.9rem;
+    }
+    .input-wrapper .form-control { padding-left: 40px; }
+    .input-wrapper .toggle-pwd {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0;
+      font-size: 0.9rem;
+    }
+    .auth-footer-text { text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted); }
+    .auth-footer-text a { color: var(--primary); font-weight: 600; }
+    .auth-footer-text a:hover { color: var(--accent); }
+    .divider-text {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--text-muted); font-size: 0.82rem; margin: 20px 0;
+    }
+    .divider-text::before, .divider-text::after {
+      content: ''; flex: 1; height: 1px; background: #e0e8f8;
+    }
+    .forgot { text-align: right; margin-top: -12px; margin-bottom: 16px; }
+    .forgot a { font-size: 0.82rem; color: var(--primary); font-weight: 500; }
+    .role-toggle { display: flex; gap: 8px; margin-bottom: 24px; }
+    .role-btn {
+      flex: 1; padding: 10px; border: 2px solid #e0e8f8; border-radius: var(--radius-md);
+      background: #fff; font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; transition: all var(--transition-base);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .role-btn.active { border-color: var(--primary); background: rgba(11,61,145,0.06); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<nav class="auth-nav">
+  <div class="auth-brand">
+    <img src="image/logo.jpeg" alt="Logo">
+    <span>BUEA MUNICIPALITY</span>
+  </div>
+  <a href="index.html" class="btn btn-glass btn-sm"><i class="fas fa-arrow-left"></i> Back to Home</a>
+</nav>
+
+<main class="auth-main">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon"><i class="fas fa-lock"></i></div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to your tax portal account</p>
+    </div>
+
+    <!-- Role Toggle -->
+    <div class="role-toggle">
+      <button class="role-btn active" id="roleUser" onclick="setRole('user')">
+        <i class="fas fa-user"></i> Taxpayer
+      </button>
+      <button class="role-btn" id="roleAdmin" onclick="setRole('admin')">
+        <i class="fas fa-shield-alt"></i> Admin
+      </button>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <div class="input-wrapper">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+        </div>
+        <div class="form-error" id="emailErr">Please enter a valid email.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+          <button type="button" class="toggle-pwd" onclick="togglePwd('loginPassword', this)"><i class="fas fa-eye"></i></button>
+        </div>
+        <div class="form-error" id="pwdErr">Password is required.</div>
+      </div>
+
+      <div class="forgot"><a href="#" onclick="forgotPassword()">Forgot Password?</a></div>
+
+      <div class="form-error" id="loginErr" style="margin-bottom:12px; font-size:.9rem; text-align:center;"></div>
+
+      <button type="submit" class="btn btn-blue btn-full btn-lg" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <div class="auth-footer-text">
+      Don't have an account? <a href="register.html">Register here</a>
+    </div>
+  </div>
+</main>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  let currentRole = 'user';
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('roleUser').classList.toggle('active', role === 'user');
+    document.getElementById('roleAdmin').classList.toggle('active', role === 'admin');
+  }
+
+  function togglePwd(id, btn) {
+    const input = document.getElementById(id);
+    const isText = input.type === 'text';
+    input.type = isText ? 'password' : 'text';
+    btn.innerHTML = isText ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('loginErr');
+
+    errEl.style.display = 'none';
+    btn.innerHTML = '<span class="spinner"></span> Signing In...';
+    btn.disabled = true;
+
+    try {
+      const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+      const doc = await firebase.firestore().collection('users').doc(cred.user.uid).get();
+      const role = doc.data()?.role || 'taxpayer';
+
+      if (currentRole === 'admin' && role !== 'admin') {
+        await firebase.auth().signOut();
+        throw new Error('Access denied. This account is not an admin.');
+      }
+
+      showToast('Login successful! Redirecting...', 'success');
+      setTimeout(() => {
+        window.location.href = role === 'admin' ? 'admin.html' : 'dashboard.html';
+      }, 1200);
+    } catch (err) {
+      let msg = 'Login failed. Please check your credentials.';
+      if (err.code === 'auth/user-not-found') msg = 'No account found with this email.';
+      if (err.code === 'auth/wrong-password') msg = 'Incorrect password. Try again.';
+      if (err.message.includes('Access denied')) msg = err.message;
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+      btn.disabled = false;
+    }
+  }
+
+  async function forgotPassword() {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { alert('Please enter your email address first.'); return; }
+    try {
+      await firebase.auth().sendPasswordResetEmail(email);
+      showToast('Password reset email sent! Check your inbox.', 'success');
+    } catch (e) {
+      showToast('Could not send reset email. Check the address.', 'error');
+    }
+  }
+
+  function showToast(msg, type='success') {
+    const c = document.getElementById('toastContainer') || (() => {
+      const d = document.createElement('div');
+      d.id = 'toastContainer'; d.className = 'toast-container';
+      document.body.appendChild(d); return d;
+    })();
+    const t = document.createElement('div');
+    t.className = `toast ${type === 'error' ? 'error' : ''}`;
+    t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--accent)':'#dc2626'}"></i><span>${msg}</span>`;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  // Redirect if already logged in
+  firebase.auth().onAuthStateChanged(async user => {
+    if (user) {
+      const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+      const role = doc.data()?.role;
+      window.location.href = role === 'admin' ? 'admin.html' : 'dashboard.html';
+    }
+  });
+</script>
+</body>
+</html>

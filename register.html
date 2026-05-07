@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Buea Municipal Tax Portal</title>
+  <meta name="description" content="Create your Buea Municipal Tax Portal account.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { min-height: 100vh; background: var(--gradient-hero); display: flex; flex-direction: column; }
+    .auth-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px; z-index: 10;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1rem; }
+    .auth-brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .auth-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card {
+      background: rgba(255,255,255,0.97); border-radius: var(--radius-xl);
+      padding: 44px; width: 100%; max-width: 520px;
+      box-shadow: 0 24px 64px rgba(6,34,90,0.3);
+      animation: fadeInUp .5s ease;
+    }
+    .auth-header { text-align: center; margin-bottom: 32px; }
+    .auth-icon {
+      width: 64px; height: 64px; border-radius: 20px;
+      background: var(--gradient-accent); color: #fff;
+      font-size: 1.6rem; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(0,168,107,0.35);
+    }
+    .auth-header h1 { font-size: 1.7rem; margin-bottom: 8px; }
+    .auth-header p { color: var(--text-muted); font-size: 0.92rem; }
+    .input-wrapper { position: relative; }
+    .input-wrapper i.icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.88rem; }
+    .input-wrapper .form-control { padding-left: 40px; }
+    .toggle-pwd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; }
+    .step-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 28px; }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: #d0d9f0; transition: all .3s; }
+    .step-dot.active { background: var(--primary); width: 28px; border-radius: 5px; }
+    .step-dot.done { background: var(--accent); }
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+    .step-nav { display: flex; gap: 12px; margin-top: 24px; }
+    .strength-bar { height: 4px; border-radius: 2px; background: #e0e8f8; margin-top: 6px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: all .3s; width: 0; }
+    .strength-label { font-size: .75rem; color: var(--text-muted); margin-top: 4px; }
+    .auth-footer-text { text-align: center; margin-top: 20px; font-size: 0.88rem; color: var(--text-muted); }
+    .auth-footer-text a { color: var(--primary); font-weight: 600; }
+    .terms { font-size: .8rem; color: var(--text-muted); margin-top: 12px; text-align: center; }
+    .terms a { color: var(--primary); }
+    .success-screen { text-align: center; padding: 20px 0; display: none; }
+    .success-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(0,168,107,.1); color: var(--accent); font-size: 2.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+  </style>
+</head>
+<body>
+
+<nav class="auth-nav">
+  <div class="auth-brand">
+    <img src="image/logo.jpeg" alt="Logo">
+    <span>BUEA MUNICIPALITY</span>
+  </div>
+  <a href="login.html" class="btn btn-glass btn-sm"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+</nav>
+
+<main class="auth-main">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon"><i class="fas fa-user-plus"></i></div>
+      <h1>Create Account</h1>
+      <p>Join the Buea Municipal Tax Portal</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <form id="registerForm" onsubmit="return false;">
+
+      <!-- STEP 1: Personal Info -->
+      <div class="form-step active" id="step1">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user icon"></i>
+              <input type="text" id="regFirstName" class="form-control" placeholder="John" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user icon"></i>
+              <input type="text" id="regLastName" class="form-control" placeholder="Doe" required>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="input-wrapper">
+            <i class="fas fa-phone icon"></i>
+            <input type="tel" id="regPhone" class="form-control" placeholder="+237 6XX XXX XXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select id="regGender" class="form-control">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-primary btn-full" onclick="nextStep(1)">
+            Next: Account Details <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Account Info -->
+      <div class="form-step" id="step2">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope icon"></i>
+            <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock icon"></i>
+            <input type="password" id="regPassword" class="form-control" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+            <button type="button" class="toggle-pwd" onclick="togglePwd('regPassword',this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel">Enter a password</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock icon"></i>
+            <input type="password" id="regConfirm" class="form-control" placeholder="Repeat your password">
+            <button type="button" class="toggle-pwd" onclick="togglePwd('regConfirm',this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="form-error" id="confirmErr">Passwords do not match.</div>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-outline" style="flex:1" onclick="prevStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn btn-primary" style="flex:2" onclick="nextStep(2)">Next: Review <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Review & Submit -->
+      <div class="form-step" id="step3">
+        <div style="background:var(--bg-light);border-radius:var(--radius-md);padding:20px;margin-bottom:20px;">
+          <h4 style="margin-bottom:12px;color:var(--primary)"><i class="fas fa-clipboard-check"></i> Review Your Details</h4>
+          <p style="font-size:.88rem;color:var(--text-body);margin-bottom:6px"><strong>Name:</strong> <span id="reviewName">—</span></p>
+          <p style="font-size:.88rem;color:var(--text-body);margin-bottom:6px"><strong>Phone:</strong> <span id="reviewPhone">—</span></p>
+          <p style="font-size:.88rem;color:var(--text-body);margin-bottom:6px"><strong>Gender:</strong> <span id="reviewGender">—</span></p>
+          <p style="font-size:.88rem;color:var(--text-body)"><strong>Email:</strong> <span id="reviewEmail">—</span></p>
+        </div>
+        <div class="form-error" id="registerErr" style="margin-bottom:12px;font-size:.9rem;text-align:center;"></div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-outline" style="flex:1" onclick="prevStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn btn-primary" style="flex:2" id="submitBtn" onclick="handleRegister()">
+            <i class="fas fa-check"></i> Create Account
+          </button>
+        </div>
+        <p class="terms">By registering, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+      </div>
+    </form>
+
+    <!-- Success Screen -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+      <h2 style="color:var(--accent);margin-bottom:10px">Account Created!</h2>
+      <p style="color:var(--text-muted);margin-bottom:24px">Welcome to the Buea Municipal Tax Portal. You can now register your business and file taxes.</p>
+      <a href="dashboard.html" class="btn btn-primary btn-full btn-lg"><i class="fas fa-tachometer-alt"></i> Go to Dashboard</a>
+    </div>
+
+    <div class="auth-footer-text">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+  function togglePwd(id, btn) {
+    const el = document.getElementById(id);
+    const isText = el.type === 'text';
+    el.type = isText ? 'password' : 'text';
+    btn.innerHTML = isText ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+  }
+
+  function checkStrength(val) {
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = ['','25%','50%','75%','100%'];
+    const colors = ['','#dc2626','#f59e0b','#3b82f6','#00a86b'];
+    const texts  = ['Enter a password','Weak','Fair','Good','Strong'];
+    fill.style.width = levels[score];
+    fill.style.background = colors[score];
+    label.textContent = texts[score];
+    label.style.color = colors[score] || 'var(--text-muted)';
+  }
+
+  function nextStep(current) {
+    if (current === 1) {
+      const fn = document.getElementById('regFirstName').value.trim();
+      const ln = document.getElementById('regLastName').value.trim();
+      const ph = document.getElementById('regPhone').value.trim();
+      if (!fn || !ln || !ph) { alert('Please fill all fields.'); return; }
+    }
+    if (current === 2) {
+      const pw = document.getElementById('regPassword').value;
+      const cf = document.getElementById('regConfirm').value;
+      if (pw.length < 6) { alert('Password must be at least 6 characters.'); return; }
+      if (pw !== cf) { document.getElementById('confirmErr').classList.add('show'); return; }
+      document.getElementById('confirmErr').classList.remove('show');
+      // Populate review
+      document.getElementById('reviewName').textContent =
+        `${document.getElementById('regFirstName').value} ${document.getElementById('regLastName').value}`;
+      document.getElementById('reviewPhone').textContent = document.getElementById('regPhone').value;
+      document.getElementById('reviewGender').textContent = document.getElementById('regGender').value || 'Not specified';
+      document.getElementById('reviewEmail').textContent = document.getElementById('regEmail').value;
+    }
+    document.getElementById(`step${current}`).classList.remove('active');
+    document.getElementById(`step${current+1}`).classList.add('active');
+    document.getElementById(`dot${current}`).classList.replace('active','done');
+    document.getElementById(`dot${current+1}`).classList.add('active');
+  }
+
+  function prevStep(current) {
+    document.getElementById(`step${current}`).classList.remove('active');
+    document.getElementById(`step${current-1}`).classList.add('active');
+    document.getElementById(`dot${current}`).classList.remove('active');
+    document.getElementById(`dot${current-1}`).classList.replace('done','active');
+  }
+
+  async function handleRegister() {
+    const email    = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const firstName= document.getElementById('regFirstName').value.trim();
+    const lastName = document.getElementById('regLastName').value.trim();
+    const phone    = document.getElementById('regPhone').value.trim();
+    const gender   = document.getElementById('regGender').value;
+    const btn      = document.getElementById('submitBtn');
+    const errEl    = document.getElementById('registerErr');
+
+    btn.innerHTML = '<span class="spinner"></span> Creating Account...';
+    btn.disabled = true;
+    errEl.style.display = 'none';
+
+    try {
+      const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      await cred.user.updateProfile({ displayName: `${firstName} ${lastName}` });
+      await firebase.firestore().collection('users').doc(cred.user.uid).set({
+        firstName, lastName, phone, email, gender,
+        role: 'taxpayer', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById('registerForm').style.display = 'none';
+      document.querySelector('.step-indicator').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+    } catch (err) {
+      let msg = 'Registration failed. Please try again.';
+      if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered.';
+      if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+      btn.innerHTML = '<i class="fas fa-check"></i> Create Account';
+      btn.disabled = false;
+    }
+  }
+
+  firebase.auth().onAuthStateChanged(user => {
+    if (user) window.location.href = 'dashboard.html';
+  });
+</script>
+</body>
+</html>

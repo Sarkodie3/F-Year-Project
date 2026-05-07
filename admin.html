@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Buea Municipal Tax Portal</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body{background:var(--bg-light);display:flex;min-height:100vh}
+    .sidebar{width:260px;min-height:100vh;background:linear-gradient(180deg,#06225a 0%,#0b3d91 100%);padding:28px 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;box-shadow:4px 0 24px rgba(6,34,90,.25);transition:transform .3s}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:.95rem;padding:0 24px 28px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .sidebar-brand img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+    .admin-badge{display:inline-block;background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:var(--radius-full);margin-left:6px}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:13px 24px;color:rgba(255,255,255,.7);font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+    .nav-item i{width:18px;text-align:center}
+    .nav-item:hover{color:#fff;background:rgba(255,255,255,.08)}
+    .nav-item.active{color:#fff;background:rgba(255,255,255,.12);border-left-color:var(--accent-light)}
+    .sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,.1)}
+    .user-info{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85)}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:rgba(0,168,107,.3);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .user-name{font-size:.88rem;font-weight:600}
+    .user-role{font-size:.75rem;color:rgba(255,255,255,.5)}
+    .logout-btn{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.65);font-size:.82rem;cursor:pointer;margin-top:12px;background:none;border:none;transition:color .2s}
+    .logout-btn:hover{color:#ff8080}
+    .hamburger-dash{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-dark)}
+    @media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0!important;padding:16px}.hamburger-dash{display:block}}
+    .main{margin-left:260px;flex:1;padding:32px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+    .page-title h2{color:var(--text-dark);font-size:1.5rem}
+    .page-title p{color:var(--text-muted);font-size:.88rem;margin-top:4px}
+
+    /* STAT CARDS */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:28px}
+    .stat-card{background:#fff;border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card);display:flex;align-items:center;gap:16px;transition:all .3s}
+    .stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+    .stat-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+    .stat-icon.green{background:rgba(0,168,107,.1);color:var(--accent)}
+    .stat-icon.blue{background:rgba(11,61,145,.1);color:var(--primary)}
+    .stat-icon.orange{background:rgba(234,88,12,.1);color:#ea580c}
+    .stat-icon.purple{background:rgba(107,44,145,.1);color:#6b2c91}
+    .stat-num{font-size:1.6rem;font-weight:800;color:var(--text-dark);line-height:1}
+    .stat-label{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+
+    /* PANELS */
+    .panel{background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:24px}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #edf0f8}
+    .panel-header h3{font-size:1rem;color:var(--text-dark)}
+    .panel-body{padding:20px 24px}
+    .search-bar{display:flex;gap:12px;margin-bottom:20px}
+    .search-bar input{flex:1}
+    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+    .status-dot.green{background:var(--accent)}
+    .status-dot.orange{background:#f59e0b}
+    .status-dot.red{background:#dc2626}
+    .action-btns{display:flex;gap:6px}
+    .btn-icon{width:32px;height:32px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s}
+    .btn-icon.verify{background:rgba(0,168,107,.1);color:var(--accent)}
+    .btn-icon.verify:hover{background:var(--accent);color:#fff}
+    .btn-icon.flag{background:rgba(234,88,12,.1);color:#ea580c}
+    .btn-icon.flag:hover{background:#ea580c;color:#fff}
+    .btn-icon.del{background:rgba(220,38,38,.1);color:#dc2626}
+    .btn-icon.del:hover{background:#dc2626;color:#fff}
+
+    /* TABS */
+    .tabs{display:flex;gap:4px;background:var(--bg-light);border-radius:var(--radius-md);padding:4px;margin-bottom:24px;width:fit-content}
+    .tab{padding:8px 20px;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-muted);transition:all .2s}
+    .tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow-sm)}
+
+    /* TOAST */
+    .toast-container{position:fixed;top:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:10px}
+    .toast{background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 16px 48px rgba(11,61,145,.18);border-left:4px solid var(--accent);display:flex;align-items:center;gap:12px;min-width:280px;animation:slideInRight .3s ease}
+    .toast.error{border-left-color:#dc2626}
+
+    /* EMPTY STATE */
+    .empty-state{text-align:center;padding:48px 20px;color:var(--text-muted)}
+    .empty-state i{font-size:3rem;color:#d0d9f0;margin-bottom:12px;display:block}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="image/logo.jpeg" alt="Logo">
+    <span>BUEA MUNICIPALITY <span class="admin-badge">ADMIN</span></span>
+  </div>
+  <nav style="flex:1;padding:20px 0">
+    <a class="nav-item active" href="admin.html" id="navOverview"><i class="fas fa-tachometer-alt"></i> Overview</a>
+    <a class="nav-item" href="#" onclick="showTab('businesses')" id="navBiz"><i class="fas fa-building"></i> Businesses</a>
+    <a class="nav-item" href="#" onclick="showTab('payments')" id="navPay"><i class="fas fa-receipt"></i> Payments</a>
+    <a class="nav-item" href="#" onclick="showTab('users')" id="navUsers"><i class="fas fa-users"></i> Users</a>
+    <a class="nav-item" href="#"><i class="fas fa-chart-bar"></i> Reports</a>
+    <a class="nav-item" href="#"><i class="fas fa-cog"></i> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="avatarInitials">A</div>
+      <div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Municipality Admin</div></div>
+    </div>
+    <button class="logout-btn" onclick="firebase.auth().signOut().then(()=>location.href='login.html')">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">
+      <button class="hamburger-dash" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      <h2>Admin Dashboard</h2>
+      <p id="adminDate">Loading...</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="loadAll()" class="btn btn-outline btn-sm"><i class="fas fa-sync-alt"></i> Refresh</button>
+      <a href="index.html" class="btn btn-outline btn-sm"><i class="fas fa-home"></i> View Site</a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div><div class="stat-num" id="totalUsers">0</div><div class="stat-label">Registered Users</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-building"></i></div><div><div class="stat-num" id="totalBiz">0</div><div class="stat-label">Registered Businesses</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-coins"></i></div><div><div class="stat-num" id="totalRevenue">XAF 0</div><div class="stat-label">Total Revenue Collected</div></div></div>
+    <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-chart-line"></i></div><div><div class="stat-num" id="totalFilings">0</div><div class="stat-label">Tax Filings</div></div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tabBiz" onclick="switchTab('businesses')"><i class="fas fa-building"></i> Businesses</button>
+    <button class="tab" id="tabPay" onclick="switchTab('payments')"><i class="fas fa-receipt"></i> Payments</button>
+    <button class="tab" id="tabUsr" onclick="switchTab('users')"><i class="fas fa-users"></i> Users</button>
+  </div>
+
+  <!-- BUSINESSES TAB -->
+  <div id="panelBusinesses" class="panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-building" style="color:var(--primary);margin-right:8px"></i>All Registered Businesses</h3>
+      <span class="badge badge-info" id="bizCount">0 businesses</span>
+    </div>
+    <div class="panel-body">
+      <div class="search-bar">
+        <input type="text" class="form-control" id="bizSearch" placeholder="Search by name, TIN or category..." oninput="filterBiz()">
+        <select class="form-control" style="width:160px" id="bizFilter" onchange="filterBiz()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+          <option value="flagged">Flagged</option>
+        </select>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Business Name</th><th>Owner</th><th>Type</th><th>TIN</th><th>Category</th><th>Revenue (XAF)</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="bizTable"><tr><td colspan="8"><div class="empty-state"><i class="fas fa-hourglass"></i>Loading...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS TAB -->
+  <div id="panelPayments" class="panel" style="display:none">
+    <div class="panel-header">
+      <h3><i class="fas fa-receipt" style="color:var(--accent);margin-right:8px"></i>All Tax Payments</h3>
+      <span class="badge badge-success" id="payCount">0 payments</span>
+    </div>
+    <div class="panel-body">
+      <div class="search-bar">
+        <input type="text" class="form-control" id="paySearch" placeholder="Search by business, receipt ID..." oninput="filterPay()">
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Receipt ID</th><th>Business</th><th>Period</th><th>Revenue</th><th>Tax Paid</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody id="payTable"><tr><td colspan="8"><div class="empty-state"><i class="fas fa-hourglass"></i>Loading...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="panelUsers" class="panel" style="display:none">
+    <div class="panel-header">
+      <h3><i class="fas fa-users" style="color:var(--primary);margin-right:8px"></i>All Users</h3>
+      <span class="badge badge-info" id="usrCount">0 users</span>
+    </div>
+    <div class="panel-body">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Gender</th><th>Role</th><th>Registered</th></tr></thead>
+          <tbody id="usrTable"><tr><td colspan="6"><div class="empty-state"><i class="fas fa-hourglass"></i>Loading...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+  let allBiz=[], allPay=[], allUsr=[];
+
+  function switchTab(tab) {
+    ['businesses','payments','users'].forEach(t => {
+      document.getElementById(`panel${t.charAt(0).toUpperCase()+t.slice(1)}`).style.display = t===tab?'':'none';
+      document.getElementById(`tab${t==='businesses'?'Biz':t==='payments'?'Pay':'Usr'}`).classList.toggle('active',t===tab);
+    });
+  }
+
+  function showToast(msg,type='success'){
+    const c=document.getElementById('toastContainer');
+    const t=document.createElement('div');
+    t.className=`toast ${type==='error'?'error':''}`;
+    t.innerHTML=`<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--accent)':'#dc2626'}"></i><span>${msg}</span>`;
+    c.appendChild(t);setTimeout(()=>t.remove(),4000);
+  }
+
+  async function verifyBiz(id){
+    await firebase.firestore().collection('businesses').doc(id).update({status:'verified'});
+    showToast('Business verified successfully!');
+    loadAll();
+  }
+  async function flagBiz(id){
+    await firebase.firestore().collection('businesses').doc(id).update({status:'flagged'});
+    showToast('Business flagged for review.','error');
+    loadAll();
+  }
+
+  function filterBiz(){
+    const q=document.getElementById('bizSearch').value.toLowerCase();
+    const f=document.getElementById('bizFilter').value;
+    const filtered=allBiz.filter(b=>{
+      const match=(b.name+b.tin+b.category).toLowerCase().includes(q);
+      return match && (f?b.status===f:true);
+    });
+    renderBizTable(filtered);
+  }
+
+  function filterPay(){
+    const q=document.getElementById('paySearch').value.toLowerCase();
+    const filtered=allPay.filter(p=>(p.businessName+p.receiptId).toLowerCase().includes(q));
+    renderPayTable(filtered);
+  }
+
+  function renderBizTable(data){
+    const tb=document.getElementById('bizTable');
+    if(!data.length){tb.innerHTML='<tr><td colspan="8"><div class="empty-state"><i class="fas fa-search"></i><p>No businesses found.</p></div></td></tr>';return;}
+    tb.innerHTML=data.map(b=>`
+      <tr>
+        <td><strong>${b.name}</strong></td>
+        <td>${b.ownerName||'—'}</td>
+        <td><span class="badge ${b.type==='virtual'?'badge-info':'badge-success'}">${b.type}</span></td>
+        <td style="font-family:monospace;font-size:.82rem">${b.tin}</td>
+        <td>${b.category}</td>
+        <td>${(b.revenue||0).toLocaleString()}</td>
+        <td><span class="status-dot ${b.status==='verified'?'green':b.status==='flagged'?'red':'orange'}"></span>${b.status}</td>
+        <td><div class="action-btns">
+          <button class="btn-icon verify" onclick="verifyBiz('${b.id}')" title="Verify"><i class="fas fa-check"></i></button>
+          <button class="btn-icon flag" onclick="flagBiz('${b.id}')" title="Flag"><i class="fas fa-flag"></i></button>
+        </div></td>
+      </tr>`).join('');
+  }
+
+  function renderPayTable(data){
+    const tb=document.getElementById('payTable');
+    if(!data.length){tb.innerHTML='<tr><td colspan="8"><div class="empty-state"><i class="fas fa-receipt"></i><p>No payments found.</p></div></td></tr>';return;}
+    tb.innerHTML=data.map(p=>{
+      const date=p.paidAt?.toDate?p.paidAt.toDate().toLocaleDateString('en-GB'):'—';
+      return`<tr>
+        <td style="font-family:monospace;font-size:.78rem">${p.receiptId||'—'}</td>
+        <td>${p.businessName||'—'}</td>
+        <td>${p.period||'—'}</td>
+        <td>XAF ${(p.revenue||0).toLocaleString()}</td>
+        <td style="font-weight:700;color:var(--accent)">XAF ${(p.taxAmount||0).toLocaleString()}</td>
+        <td>${p.paymentMethod||'—'}</td>
+        <td>${date}</td>
+        <td><span class="badge badge-success">${p.status}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadAll(){
+    const db=firebase.firestore();
+
+    // Businesses
+    const bizSnap=await db.collection('businesses').get();
+    allBiz=bizSnap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('totalBiz').textContent=allBiz.length;
+    document.getElementById('bizCount').textContent=`${allBiz.length} businesses`;
+    renderBizTable(allBiz);
+
+    // Payments
+    const paySnap=await db.collection('taxFilings').orderBy('paidAt','desc').get();
+    allPay=paySnap.docs.map(d=>({id:d.id,...d.data()}));
+    const totalRev=allPay.reduce((s,p)=>s+(p.taxAmount||0),0);
+    document.getElementById('totalFilings').textContent=allPay.length;
+    document.getElementById('totalRevenue').textContent=`XAF ${totalRev.toLocaleString()}`;
+    document.getElementById('payCount').textContent=`${allPay.length} payments`;
+    renderPayTable(allPay);
+
+    // Users
+    const usrSnap=await db.collection('users').get();
+    allUsr=usrSnap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('totalUsers').textContent=allUsr.length;
+    document.getElementById('usrCount').textContent=`${allUsr.length} users`;
+    const tb=document.getElementById('usrTable');
+    tb.innerHTML=allUsr.map(u=>{
+      const date=u.createdAt?.toDate?u.createdAt.toDate().toLocaleDateString('en-GB'):'—';
+      return`<tr>
+        <td><strong>${u.firstName||''} ${u.lastName||''}</strong></td>
+        <td>${u.email||'—'}</td>
+        <td>${u.phone||'—'}</td>
+        <td>${u.gender||'—'}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-danger':'badge-info'}">${u.role||'taxpayer'}</span></td>
+        <td>${date}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('adminDate').textContent =
+    new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  firebase.auth().onAuthStateChanged(async user=>{
+    if(!user){window.location.href='login.html';return;}
+    const doc=await firebase.firestore().collection('users').doc(user.uid).get();
+    const d=doc.data()||{};
+    if(d.role!=='admin'){window.location.href='dashboard.html';return;}
+    document.getElementById('sidebarName').textContent=`${d.firstName||''} ${d.lastName||''}`.trim();
+    document.getElementById('avatarInitials').textContent=(d.firstName||'A').charAt(0).toUpperCase();
+    loadAll();
+  });
+</script>
+</body>
+</html>

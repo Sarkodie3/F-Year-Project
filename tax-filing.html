@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Taxes — Buea Municipal Tax Portal</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background:var(--bg-light);display:flex;min-height:100vh; }
+    .sidebar{width:260px;min-height:100vh;background:var(--gradient-primary);padding:28px 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;box-shadow:4px 0 24px rgba(6,34,90,.2);transition:transform .3s}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:.95rem;padding:0 24px 28px;border-bottom:1px solid rgba(255,255,255,.12)}
+    .sidebar-brand img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:13px 24px;color:rgba(255,255,255,.75);font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;text-decoration:none}
+    .nav-item i{width:18px;text-align:center}
+    .nav-item:hover{color:#fff;background:rgba(255,255,255,.08)}
+    .nav-item.active{color:#fff;background:rgba(255,255,255,.12);border-left-color:var(--accent-light)}
+    .sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,.12)}
+    .user-info{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85)}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:rgba(0,168,107,.3);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .user-name{font-size:.88rem;font-weight:600}
+    .user-role{font-size:.75rem;color:rgba(255,255,255,.55)}
+    .logout-btn{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.7);font-size:.82rem;cursor:pointer;margin-top:12px;transition:color .2s;background:none;border:none}
+    .logout-btn:hover{color:#ff8080}
+    .hamburger-dash{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-dark)}
+    @media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0!important}.hamburger-dash{display:block}}
+    .main{margin-left:260px;flex:1;padding:32px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .page-title h2{color:var(--text-dark);font-size:1.5rem}
+    .page-title p{color:var(--text-muted);font-size:.88rem;margin-top:4px}
+    .filing-grid{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:start}
+    .form-card{background:#fff;border-radius:var(--radius-xl);box-shadow:var(--shadow-card);padding:36px}
+    .form-section-title{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);margin:24px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--bg-light)}
+    .tax-summary{background:var(--gradient-primary);border-radius:var(--radius-xl);padding:28px;color:#fff;position:sticky;top:24px}
+    .summary-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.9rem}
+    .summary-row:last-child{border:none}
+    .summary-label{color:rgba(255,255,255,.7)}
+    .summary-value{font-weight:700}
+    .summary-total{font-size:1.4rem;font-weight:800;color:#fff}
+    .summary-total-label{font-size:.8rem;color:rgba(255,255,255,.6)}
+
+    /* PAYMENT MODAL */
+    .pay-modal-overlay{position:fixed;inset:0;background:rgba(6,34,90,.7);backdrop-filter:blur(5px);z-index:2000;display:none;align-items:center;justify-content:center;padding:24px}
+    .pay-modal-overlay.show{display:flex}
+    .pay-modal{background:#fff;border-radius:var(--radius-xl);padding:40px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto}
+    .pay-modal h2{margin-bottom:8px}
+    .pay-modal p{color:var(--text-muted);margin-bottom:24px;font-size:.9rem}
+    .pay-methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px}
+    .pay-method{padding:16px 8px;border:2px solid #e0e8f8;border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all .2s}
+    .pay-method img{height:32px;object-fit:contain;margin:0 auto 8px}
+    .pay-method span{display:block;font-size:.75rem;font-weight:600;color:var(--text-muted)}
+    .pay-method.selected{border-color:var(--accent);background:rgba(0,168,107,.06)}
+    .pay-method.selected span{color:var(--accent)}
+    .momo-fields{display:none}
+    .momo-fields.show{display:block}
+    .card-fields{display:none}
+    .card-fields.show{display:block}
+    .card-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* RECEIPT MODAL */
+    .receipt-modal-overlay{position:fixed;inset:0;background:rgba(6,34,90,.7);backdrop-filter:blur(5px);z-index:3000;display:none;align-items:center;justify-content:center;padding:24px}
+    .receipt-modal-overlay.show{display:flex}
+    .receipt{background:#fff;border-radius:var(--radius-xl);padding:40px;max-width:500px;width:100%;text-align:center}
+    .receipt-header{background:var(--gradient-primary);margin:-40px -40px 28px;padding:28px;border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+    .receipt-check{width:64px;height:64px;border-radius:50%;background:rgba(0,168,107,.2);color:var(--accent-light);font-size:2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+    .receipt-id{font-size:.8rem;color:rgba(255,255,255,.65);margin-top:8px}
+    .receipt-rows{text-align:left;margin:20px 0}
+    .receipt-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #e8edf8;font-size:.88rem}
+    .receipt-row:last-child{border:none}
+    .receipt-row .label{color:var(--text-muted)}
+    .receipt-row .val{font-weight:600;color:var(--text-dark)}
+    .receipt-total{display:flex;justify-content:space-between;background:rgba(0,168,107,.08);border-radius:var(--radius-md);padding:14px 16px;margin:12px 0 24px}
+    .toast-container{position:fixed;top:24px;right:24px;z-index:4000;display:flex;flex-direction:column;gap:10px}
+    .toast{background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 16px 48px rgba(11,61,145,.18);border-left:4px solid var(--accent);display:flex;align-items:center;gap:12px;min-width:280px;animation:slideInRight .3s ease}
+    .toast.error{border-left-color:#dc2626}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- PAYMENT MODAL -->
+<div class="pay-modal-overlay" id="payModal">
+  <div class="pay-modal">
+    <h2>Complete Payment</h2>
+    <p>Select your preferred payment method to pay your tax.</p>
+    <div class="pay-methods">
+      <div class="pay-method" id="methodMTN" onclick="selectMethod('mtn')">
+        <img src="image/mtn-logo.png" alt="MTN"><span>MTN MoMo</span>
+      </div>
+      <div class="pay-method" id="methodOrange" onclick="selectMethod('orange')">
+        <img src="image/orange.jpg" alt="Orange"><span>Orange Money</span>
+      </div>
+      <div class="pay-method" id="methodVisa" onclick="selectMethod('visa')">
+        <img src="image/visa.png" alt="Visa"><span>Visa Card</span>
+      </div>
+    </div>
+
+    <!-- MoMo Fields -->
+    <div class="momo-fields" id="momoFields">
+      <div class="form-group">
+        <label class="form-label">Mobile Money Number</label>
+        <input type="tel" id="momoNumber" class="form-control" placeholder="e.g. 677 000 000">
+      </div>
+      <div style="background:var(--bg-light);border-radius:var(--radius-md);padding:14px;margin-bottom:16px;font-size:.85rem;color:var(--text-muted)">
+        <i class="fas fa-info-circle" style="color:var(--primary)"></i>
+        A USSD push notification will be sent to your phone. Approve the payment to complete.
+      </div>
+    </div>
+
+    <!-- Visa Fields -->
+    <div class="card-fields" id="cardFields">
+      <div class="form-group">
+        <label class="form-label">Card Number</label>
+        <input type="text" id="cardNumber" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+      </div>
+      <div class="card-row">
+        <div class="form-group">
+          <label class="form-label">Expiry Date</label>
+          <input type="text" id="cardExpiry" class="form-control" placeholder="MM/YY" maxlength="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CVV</label>
+          <input type="text" id="cardCVV" class="form-control" placeholder="123" maxlength="3">
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:16px;border-top:1px solid #e8edf8">
+      <div style="font-size:.9rem;color:var(--text-muted)">Amount Due: <strong id="payAmountLabel" style="color:var(--primary)">XAF 0</strong></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="closePayModal()" class="btn btn-outline btn-sm">Cancel</button>
+        <button onclick="processPayment()" class="btn btn-primary btn-sm" id="payBtn">Pay Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="receipt-modal-overlay" id="receiptModal">
+  <div class="receipt">
+    <div class="receipt-header">
+      <div class="receipt-check"><i class="fas fa-check"></i></div>
+      <h2 style="color:#fff;margin-bottom:4px">Payment Successful!</h2>
+      <p style="color:rgba(255,255,255,.7);font-size:.88rem">Tax payment received by Buea Municipality</p>
+      <div class="receipt-id">Receipt #<span id="receiptId">—</span></div>
+    </div>
+    <div class="receipt-rows">
+      <div class="receipt-row"><span class="label">Business</span><span class="val" id="rcBusiness">—</span></div>
+      <div class="receipt-row"><span class="label">Tax Period</span><span class="val" id="rcPeriod">—</span></div>
+      <div class="receipt-row"><span class="label">Revenue Declared</span><span class="val" id="rcRevenue">—</span></div>
+      <div class="receipt-row"><span class="label">Tax Rate</span><span class="val">5.5%</span></div>
+      <div class="receipt-row"><span class="label">Payment Method</span><span class="val" id="rcMethod">—</span></div>
+      <div class="receipt-row"><span class="label">Date</span><span class="val" id="rcDate">—</span></div>
+    </div>
+    <div class="receipt-total">
+      <span style="font-weight:600;color:var(--text-dark)">Amount Paid</span>
+      <span style="font-weight:800;font-size:1.2rem;color:var(--accent)" id="rcAmount">XAF 0</span>
+    </div>
+    <p style="font-size:.75rem;color:var(--text-muted);margin-bottom:20px">This receipt is your proof of tax payment. Present it to the Buea Municipal Tax Office when required.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button onclick="window.print()" class="btn btn-outline btn-sm"><i class="fas fa-print"></i> Print</button>
+      <button onclick="closeReceipt()" class="btn btn-primary">Back to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><img src="image/logo.jpeg" alt="Logo"><span>BUEA TAX PORTAL</span></div>
+  <nav style="flex:1;padding:20px 0">
+    <a class="nav-item" href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a class="nav-item" href="business-register.html"><i class="fas fa-building"></i> Register Business</a>
+    <a class="nav-item active" href="tax-filing.html"><i class="fas fa-file-invoice-dollar"></i> File Taxes</a>
+    <a class="nav-item" href="tax-filing.html"><i class="fas fa-receipt"></i> My Receipts</a>
+    <a class="nav-item" href="#"><i class="fas fa-cog"></i> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="avatarInitials">?</div>
+      <div><div class="user-name" id="sidebarName">Loading...</div><div class="user-role">Taxpayer</div></div>
+    </div>
+    <button class="logout-btn" onclick="firebase.auth().signOut().then(()=>location.href='login.html')"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">
+      <button class="hamburger-dash" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      <h2>File Tax Return</h2>
+      <p>Declare your revenue and pay your taxes securely</p>
+    </div>
+    <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+
+  <div class="filing-grid">
+    <!-- FORM -->
+    <div class="form-card">
+      <div class="form-section-title">1. Select Business</div>
+      <div class="form-group">
+        <label class="form-label">Business *</label>
+        <select id="filingBusiness" class="form-control" onchange="onBizChange()" required>
+          <option value="">— Select your business —</option>
+        </select>
+        <div id="noBizMsg" style="display:none;margin-top:8px;font-size:.85rem;color:var(--text-muted)">
+          No businesses found. <a href="business-register.html" style="color:var(--primary)">Register one first</a>.
+        </div>
+      </div>
+
+      <div class="form-section-title">2. Tax Period</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Month *</label>
+          <select id="filingMonth" class="form-control" onchange="calcTax()">
+            <option value="">Select Month</option>
+            <option value="January">January</option><option value="February">February</option>
+            <option value="March">March</option><option value="April">April</option>
+            <option value="May">May</option><option value="June">June</option>
+            <option value="July">July</option><option value="August">August</option>
+            <option value="September">September</option><option value="October">October</option>
+            <option value="November">November</option><option value="December">December</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year *</label>
+          <select id="filingYear" class="form-control" onchange="calcTax()">
+            <option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">3. Revenue Declaration</div>
+      <div class="form-group">
+        <label class="form-label">Monthly Revenue (XAF) *</label>
+        <input type="number" id="filingRevenue" class="form-control" placeholder="Enter your total monthly revenue" min="0" oninput="calcTax()" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Additional Notes (Optional)</label>
+        <textarea id="filingNotes" class="form-control" rows="3" placeholder="Any notes for the tax office..." style="resize:vertical"></textarea>
+      </div>
+
+      <div class="form-error" id="filingErr" style="margin-bottom:12px;font-size:.9rem;text-align:center"></div>
+      <button onclick="openPayModal()" class="btn btn-primary btn-full btn-lg" id="filingBtn">
+        <i class="fas fa-lock"></i> Proceed to Payment
+      </button>
+    </div>
+
+    <!-- TAX SUMMARY -->
+    <div class="tax-summary">
+      <h3 style="color:#fff;margin-bottom:20px"><i class="fas fa-calculator" style="margin-right:8px;color:var(--accent-light)"></i>Tax Summary</h3>
+      <div class="summary-row"><span class="summary-label">Business</span><span class="summary-value" id="sumBusiness">—</span></div>
+      <div class="summary-row"><span class="summary-label">Period</span><span class="summary-value" id="sumPeriod">—</span></div>
+      <div class="summary-row"><span class="summary-label">Revenue</span><span class="summary-value" id="sumRevenue">XAF 0</span></div>
+      <div class="summary-row"><span class="summary-label">Tax Rate</span><span class="summary-value">5.5%</span></div>
+      <div class="summary-row" style="border:none;margin-top:12px">
+        <div>
+          <div class="summary-total-label">TOTAL DUE</div>
+          <div class="summary-total" id="sumTotal">XAF 0</div>
+        </div>
+        <i class="fas fa-receipt" style="font-size:2rem;color:rgba(255,255,255,.3)"></i>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.08);border-radius:var(--radius-md);font-size:.8rem;color:rgba(255,255,255,.7)">
+        <i class="fas fa-shield-alt" style="color:var(--accent-light);margin-right:6px"></i>
+        All payments are secure and encrypted. Your receipt will be generated immediately after payment.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+  let selectedMethod = '';
+  let businesses = [];
+  let taxAmount = 0;
+
+  function calcTax() {
+    const rev = parseFloat(document.getElementById('filingRevenue').value) || 0;
+    taxAmount = rev * 0.055;
+    document.getElementById('sumRevenue').textContent = `XAF ${rev.toLocaleString()}`;
+    document.getElementById('sumTotal').textContent = `XAF ${taxAmount.toLocaleString('en-US',{maximumFractionDigits:0})}`;
+    const month = document.getElementById('filingMonth').value;
+    const year  = document.getElementById('filingYear').value;
+    if (month && year) document.getElementById('sumPeriod').textContent = `${month} ${year}`;
+  }
+
+  function onBizChange() {
+    const sel = document.getElementById('filingBusiness');
+    const biz = businesses.find(b => b.id === sel.value);
+    document.getElementById('sumBusiness').textContent = biz ? biz.name : '—';
+  }
+
+  function selectMethod(m) {
+    selectedMethod = m;
+    ['mtn','orange','visa'].forEach(id => {
+      const key = id === 'mtn' ? 'MTN' : id === 'orange' ? 'Orange' : 'Visa';
+      document.getElementById(`method${key}`).classList.toggle('selected', id === m);
+    });
+    document.getElementById('momoFields').classList.toggle('show', m === 'mtn' || m === 'orange');
+    document.getElementById('cardFields').classList.toggle('show', m === 'visa');
+    if (m === 'orange') document.getElementById('momoNumber').placeholder = 'e.g. 699 000 000';
+    if (m === 'mtn')    document.getElementById('momoNumber').placeholder = 'e.g. 677 000 000';
+  }
+
+  function formatCard(el) {
+    let v = el.value.replace(/\D/g,'').substring(0,16);
+    el.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+
+  function openPayModal() {
+    const biz    = document.getElementById('filingBusiness').value;
+    const month  = document.getElementById('filingMonth').value;
+    const year   = document.getElementById('filingYear').value;
+    const rev    = document.getElementById('filingRevenue').value;
+    const errEl  = document.getElementById('filingErr');
+    if (!biz || !month || !rev) {
+      errEl.textContent = 'Please fill all required fields.';
+      errEl.style.display = 'block'; return;
+    }
+    errEl.style.display = 'none';
+    document.getElementById('payAmountLabel').textContent = `XAF ${Math.round(taxAmount).toLocaleString()}`;
+    document.getElementById('payModal').classList.add('show');
+  }
+
+  function closePayModal() { document.getElementById('payModal').classList.remove('show'); }
+
+  function showToast(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type==='error'?'error':''}`;
+    t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--accent)':'#dc2626'}"></i><span>${msg}</span>`;
+    c.appendChild(t); setTimeout(() => t.remove(), 5000);
+  }
+
+  async function processPayment() {
+    if (!selectedMethod) { showToast('Please select a payment method.','error'); return; }
+    const btn = document.getElementById('payBtn');
+    btn.innerHTML = '<span class="spinner"></span> Processing...';
+    btn.disabled = true;
+
+    // Simulate payment processing
+    await new Promise(r => setTimeout(r, 2200));
+
+    const user = firebase.auth().currentUser;
+    const bizSel = document.getElementById('filingBusiness');
+    const bizName = bizSel.options[bizSel.selectedIndex].text;
+    const month = document.getElementById('filingMonth').value;
+    const year  = document.getElementById('filingYear').value;
+    const revenue = parseFloat(document.getElementById('filingRevenue').value);
+    const receiptId = 'RCT-' + Date.now();
+
+    const methods = { mtn:'MTN Mobile Money', orange:'Orange Money', visa:'Visa Card' };
+
+    try {
+      await firebase.firestore().collection('taxFilings').add({
+        ownerId: user.uid, businessId: bizSel.value, businessName: bizName,
+        period: `${month} ${year}`, revenue, taxAmount: Math.round(taxAmount),
+        status: 'paid', paymentMethod: methods[selectedMethod],
+        receiptId, paidAt: firebase.firestore.FieldValue.serverTimestamp(),
+        notes: document.getElementById('filingNotes').value
+      });
+
+      // Show receipt
+      closePayModal();
+      document.getElementById('receiptId').textContent = receiptId;
+      document.getElementById('rcBusiness').textContent = bizName;
+      document.getElementById('rcPeriod').textContent = `${month} ${year}`;
+      document.getElementById('rcRevenue').textContent = `XAF ${revenue.toLocaleString()}`;
+      document.getElementById('rcMethod').textContent = methods[selectedMethod];
+      document.getElementById('rcDate').textContent = new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'});
+      document.getElementById('rcAmount').textContent = `XAF ${Math.round(taxAmount).toLocaleString()}`;
+      document.getElementById('receiptModal').classList.add('show');
+    } catch(err) {
+      showToast('Payment failed: ' + err.message, 'error');
+      btn.innerHTML = 'Pay Now'; btn.disabled = false;
+    }
+  }
+
+  function closeReceipt() {
+    document.getElementById('receiptModal').classList.remove('show');
+    window.location.href = 'dashboard.html';
+  }
+
+  firebase.auth().onAuthStateChanged(async user => {
+    if (!user) { window.location.href = 'login.html'; return; }
+    const udoc = await firebase.firestore().collection('users').doc(user.uid).get();
+    const ud = udoc.data() || {};
+    document.getElementById('sidebarName').textContent = `${ud.firstName||''} ${ud.lastName||''}`.trim();
+    document.getElementById('avatarInitials').textContent = (ud.firstName||'?').charAt(0).toUpperCase();
+
+    const bizSnap = await firebase.firestore().collection('businesses').where('ownerId','==',user.uid).get();
+    const sel = document.getElementById('filingBusiness');
+    if (bizSnap.empty) {
+      document.getElementById('noBizMsg').style.display = 'block';
+    } else {
+      bizSnap.forEach(doc => {
+        businesses.push({ id: doc.id, name: doc.data().name });
+        const opt = document.createElement('option');
+        opt.value = doc.id; opt.textContent = doc.data().name;
+        sel.appendChild(opt);
+      });
+    }
+
+    const now = new Date();
+    document.getElementById('filingMonth').value = now.toLocaleString('en',{month:'long'});
+    document.getElementById('filingYear').value  = now.getFullYear();
+  });
+</script>
+</body>
+</html>
